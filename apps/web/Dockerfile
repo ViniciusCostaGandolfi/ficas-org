@@ -11,9 +11,15 @@ RUN npm ci --include=dev
 
 COPY . .
 
-# Baked into the client bundle at build time (browser-reachable URL).
+# Baked into the build at build time (browser-reachable URL, canonical site URL
+# and the React Router action-host allow-list). Declared as ARG so Coolify can
+# forward its build-time environment variables to `npm run build`.
 ARG VITE_API_BASE_URL=http://localhost:8080
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ARG VITE_SITE_URL=
+ARG ALLOWED_ACTION_ORIGINS=
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
+    VITE_SITE_URL=$VITE_SITE_URL \
+    ALLOWED_ACTION_ORIGINS=$ALLOWED_ACTION_ORIGINS
 
 RUN npm run build
 

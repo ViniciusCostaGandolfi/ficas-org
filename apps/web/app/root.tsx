@@ -21,7 +21,7 @@ const APPLE_TOUCH_ICON = "/brand/logo-ficas.png";
 // Override at build time with VITE_SITE_URL (e.g. after a domain swap).
 const SITE_URL = (
   (import.meta.env.VITE_SITE_URL as string | undefined) ||
-  "https://ficas.vgandolfi.dev"
+  "https://app.ficas.org.br"
 ).replace(/\/+$/, "");
 const SITE_NAME = "FICAS";
 const SITE_DESCRIPTION =

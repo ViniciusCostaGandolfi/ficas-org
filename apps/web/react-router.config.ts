@@ -19,6 +19,11 @@ export default {
   // Framework Mode with server-side rendering enabled.
   ssr: true,
   allowedActionOrigins: [
+    // Public front domains (production = app.ficas.org.br).
+    "app.ficas.org.br",
+    "ficas.org.br",
+    "*.ficas.org.br",
+    // Legacy front domains, kept while the old deployment is still reachable.
     "ficas.vgandolfi.dev",
     "*.vgandolfi.dev",
     "localhost",
