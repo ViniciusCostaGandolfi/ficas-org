@@ -53,3 +53,6 @@ docker compose --profile full up --build
 
 - Contrato da API: [`docs/api-contract.md`](docs/api-contract.md)
 - Plano/roadmap: [`docs/plan.md`](docs/plan.md)
+- Revisão 2026 (decisões da reunião): [`docs/reuniao-2026-11-19.md`](docs/reuniao-2026-11-19.md)
+- Documento de referência 2026: [`docs/site-2026-referencia.md`](docs/site-2026-referencia.md)
+- Transcrição da reunião: [`docs/reuniao-2026-11-19-transcricao.md`](docs/reuniao-2026-11-19-transcricao.md)

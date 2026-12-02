@@ -10,7 +10,6 @@ import {
   InstagramIcon,
   LinkedinIcon,
   MailIcon,
-  TwitterIcon,
   WhatsAppIcon,
 } from "./Icons";
 
@@ -39,13 +38,6 @@ function buildShareLinks(url: string, instagramUrl: string): ShareLink[] {
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
       iconColor: "text-[#1877F2]",
       icon: FacebookIcon,
-    },
-    {
-      key: "twitter",
-      label: "Compartilhar no Twitter/X",
-      href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedText}`,
-      iconColor: "text-base-content",
-      icon: TwitterIcon,
     },
     {
       key: "whatsapp",
@@ -191,7 +183,9 @@ export function ShareSidebar({ settings }: ShareSidebarProps) {
       {/* Mobile (< md): bottom-edge horizontal bar. */}
       <aside
         aria-label="Compartilhar esta página"
-        className="fixed inset-x-0 bottom-0 z-40 flex md:hidden"
+        className={`fixed inset-x-0 bottom-0 z-40 flex transition-transform duration-300 ease-out motion-reduce:transition-none md:hidden ${
+          scrolled ? "translate-y-0" : "translate-y-full"
+        }`}
       >
         <div className="flex w-full items-center justify-center border-t border-base-300 bg-base-100/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_18px_-12px_rgba(0,0,0,0.35)] backdrop-blur">
           <div className="flex items-center">

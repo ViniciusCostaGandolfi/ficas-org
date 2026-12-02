@@ -16,6 +16,7 @@ import { ImageWithFallback } from "~/components/ImageWithFallback";
 import { PartnerCarousel } from "~/components/PartnerCarousel";
 import { PostCard } from "~/components/PostCard";
 import { createApi, withFallback } from "~/lib/api.server";
+import { FICAS_EM_ACAO } from "~/lib/editorial";
 import { getString } from "~/lib/format";
 import { CONTACT_ADDRESS, mapEmbedUrl, resolveSocial, toInstagramEmbedUrl } from "~/lib/site";
 import {
@@ -62,14 +63,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     ),
   ]);
 
-  // Prefer one latest post per category, then fill any gaps with the overall
-  // latest so the "Notícias" grid always shows up to three cards.
   const seen = new Set<number>();
   const posts: PostSummaryDto[] = [];
-  const pool = [
-    ...categoryPages.map((page) => page.content[0]),
-    ...latestPage.content,
-  ];
+  const pool = [...categoryPages.map((page) => page.content[0]), ...latestPage.content];
   for (const post of pool) {
     if (!post || seen.has(post.id)) continue;
     seen.add(post.id);
@@ -95,8 +91,7 @@ function newsletterValues(form: FormData) {
 export async function action({ request }: Route.ActionArgs) {
   const form = await request.formData();
   const values = newsletterValues(form);
-  const consent =
-    form.get("consent") === "on" || form.get("consent") === "true";
+  const consent = form.get("consent") === "on" || form.get("consent") === "true";
 
   const fieldErrors: Record<string, string> = {};
   if (!values.name) fieldErrors.name = "Informe seu nome.";
@@ -176,6 +171,7 @@ const heroSlides: HeroSlide[] = [
     variant: "image",
     imageUrl: "/home/hero-mandala.jpg",
     imageAlt: "Mandala multicolorida sobre um fundo verde",
+    eyebrow: "Desde 1997",
     title: (
       <>
         Compartilhando conhecimentos,{" "}
@@ -183,7 +179,10 @@ const heroSlides: HeroSlide[] = [
         <span className="text-secondary">pessoas e organizações.</span>
       </>
     ),
-    primaryCta: { label: "COLABORE COM O FICAS", to: "/colabore" },
+    description:
+      "Fortalecimento institucional, educação, avaliação e migração: uma trajetória construída com organizações, comunidades e territórios.",
+    primaryCta: { label: "Conheça o FICAS", to: "/sobre-o-ficas" },
+    secondaryCta: { label: "Apoie o FICAS", to: "/apoie" },
   },
   {
     id: "hero-pipas",
@@ -191,7 +190,11 @@ const heroSlides: HeroSlide[] = [
     variant: "image",
     imageUrl: "/home/hero-pipas.jpg",
     imageAlt: "Pipas migrantes coloridas sobre o céu",
+    eyebrow: "FICAS em Ação",
     title: "Pipas Migrantes",
+    description:
+      "Histórias, encontros e aprendizados que atravessam territórios e conectam pessoas.",
+    primaryCta: { label: "Conhecer a ação", to: "/vozes-do-territorio" },
   },
   {
     id: "hero-conheca",
@@ -199,127 +202,81 @@ const heroSlides: HeroSlide[] = [
     variant: "image",
     imageUrl: "/home/hero-conheca.jpg",
     imageAlt: "Encontro de formação do FICAS com participantes",
-    title: "Conheça os nossos programas, assessorias e ações",
-    primaryCta: { label: "DETALHES AQUI", to: "/programas" },
+    eyebrow: "Atuação",
+    title: "Conheça os programas, assessorias e ações",
+    description:
+      "Percursos de formação e fortalecimento construídos a partir das necessidades dos públicos e territórios.",
+    primaryCta: { label: "Ver programas e projetos", to: "/programas-e-projetos" },
+    secondaryCta: { label: "Fale com o FICAS", to: "/contato" },
   },
 ];
 
-/** Institutional paragraphs, reproduced from the old homepage. */
 const QUEM_SOMOS = [
-  <>
-    O FICAS é uma organização sem fins lucrativos, que acredita que as
-    organizações da sociedade civil, as associações comunitárias e os coletivos
-    têm um papel fundamental e estratégico nas transformações sociais. Desde
-    1997, investe continuamente em seu fortalecimento por meio de{" "}
-    <strong className="font-semibold text-base-content">programas</strong>,{" "}
-    <strong className="font-semibold text-base-content">assessorias</strong> e{" "}
-    <strong className="font-semibold text-base-content">ações</strong> gratuitas
-    de formação e articulação com o apoio de parceiros investidores e técnicos.
-  </>,
-  <>
-    Com sede em São Paulo, mas atuação em todo o país, o FICAS desenvolve um
-    trabalho voltado ao{" "}
-    <strong className="font-semibold text-base-content">
-      fortalecimento institucional
-    </strong>
-    , <strong className="font-semibold text-base-content">educação</strong>,{" "}
-    <strong className="font-semibold text-base-content">avaliação</strong> e,
-    mais especificamente nos últimos anos, no campo da{" "}
-    <strong className="font-semibold text-base-content">migração</strong>. Suas
-    metodologias são inovadoras, replicáveis e construídas de forma
-    participativa.
-  </>,
-  <>Venha ficar junto!</>,
+  "O FICAS é uma organização da sociedade civil que, desde 1997, atua para fortalecer pessoas, organizações, comunidades, coletivos e redes, reconhecendo seu papel estratégico na construção de uma sociedade mais justa.",
+  "Acreditamos que transformações sociais consistentes se constroem com participação, diálogo e valorização dos diferentes saberes. Por isso, compartilhamos conhecimentos e desenvolvemos processos que apoiam organizações e comunidades a reconhecer suas potências, fortalecer sua atuação e ampliar sua autonomia.",
 ];
 
-const QUEM_SOMOS_PHOTOS = [
-  {
-    src: "/home/quem-somos-1.jpg",
-    alt: "Equipe do FICAS reunida em um encontro de formação",
-    className:
-      "col-span-2 aspect-[16/10] rounded-2xl object-cover shadow-xl shadow-base-content/10",
-  },
-  {
-    src: "/home/quem-somos-2.jpg",
-    alt: "Participantes de um programa do FICAS em atividade",
-    className:
-      "-mt-6 aspect-square rounded-2xl object-cover shadow-lg shadow-base-content/10 ring-4 ring-base-100",
-  },
-  {
-    src: "/home/quem-somos-3.jpg",
-    alt: "Ação do FICAS junto a uma comunidade",
-    className:
-      "-mt-6 aspect-[4/5] rounded-2xl object-cover shadow-lg shadow-base-content/10 ring-4 ring-base-100",
-  },
-];
-
-/**
- * The three "frentes" of the old homepage. Their original colours were red,
- * blue and green — mapped here to the daisyUI theme tokens error, primary and
- * secondary. Each keeps the brand accent bar at the bottom.
- */
 const FRENTES = [
   {
-    key: "programas",
-    label: "PROGRAMAS",
-    href: "/programas",
-    icon: LayersIcon,
-    surface: "bg-error text-error-content",
-    chip: "bg-error-content/15 text-error-content",
+    key: "jeito-ficas",
+    label: "Jeito FICAS",
+    href: "/jeito-ficas",
+    icon: SparklesIcon,
     description:
-      "Direcionados a organizações da sociedade civil, associações e coletivos, líderes comunitários, entre outros atores do campo social, têm como objetivo o fortalecimento das instituições na área de gestão e na sua atividade-fim. Com duração de seis a 15 meses, as atividades são presenciais ou virtuais, com acompanhamento à distância.",
+      "Escuta, vínculo, aprendizagem mútua e construção coletiva: a forma própria do FICAS de trabalhar com pessoas, organizações e territórios.",
+    accent: "bg-accent",
+  },
+  {
+    key: "programas",
+    label: "Programas e projetos",
+    href: "/programas-e-projetos",
+    icon: LayersIcon,
+    description:
+      "Percursos de formação e fortalecimento em quatro campos: fortalecimento institucional, cuidado, desenvolvimento comunitário e mulheres migrantes e refugiadas.",
+    accent: "bg-secondary",
   },
   {
     key: "assessorias",
-    label: "ASSESSORIAS",
+    label: "Assessorias",
     href: "/assessorias",
     icon: FileTextIcon,
-    surface: "bg-primary text-primary-content",
-    chip: "bg-primary-content/15 text-primary-content",
     description:
-      "Apoio a institutos, fundações, empresas e demais investidores no desenvolvimento e avaliação de seus programas sociais, fortalecendo a ponte com as organizações da sociedade civil. Dentre as possíveis atividades realizadas estão: processos seletivos de projetos; acompanhamento técnico e financeiro de programas; avaliação de processos e de resultados; entre outros.",
+      "Apoio técnico a institutos, fundações, empresas e organizações no desenho, acompanhamento e avaliação de programas sociais.",
+    accent: "bg-primary",
   },
   {
     key: "acoes",
-    label: "AÇÕES",
-    href: "/acoes",
+    label: "Ações institucionais",
+    href: "/acoes-institucionais",
     icon: SparklesIcon,
-    surface: "bg-secondary text-secondary-content",
-    chip: "bg-secondary-content/15 text-secondary-content",
     description:
-      "O FICAS promove oficinas de temas de sua expertise, facilita encontros e planejamentos, e realiza eventos que têm como objetivo estimular a troca entre os diversos atores sociais e a construção coletiva do conhecimento, disseminando conteúdos, metodologias, aprendizagens da prática e fortalecendo o trabalho em rede.",
+      "Oficinas, encontros, seminários, campanhas e participação em redes que fortalecem a presença do FICAS no campo social.",
+    accent: "bg-error",
   },
 ];
 
 const RESULTADOS = [
   {
-    icon: "/home/resultado-ong.png",
-    title: "+1.500 organizações",
-    description: "e mais coletivos e líderes comunitários fortalecidos.",
+    title: "+1.500",
+    description: "organizações, coletivos e lideranças comunitárias fortalecidos.",
   },
   {
-    icon: "/home/resultado-educadores.png",
-    title: "+25 mil gestores/as e educadores/as",
-    description: "participaram das formações direta ou indiretamente.",
+    title: "+25 mil",
+    description: "gestores, gestoras e educadores participaram das formações.",
   },
   {
-    icon: "/home/resultado-globo.png",
-    title: "21 estados e DF",
+    title: "21 estados + DF",
     description: "além de um programa em Moçambique.",
   },
 ];
 
-/**
- * Placeholder partner logos (Divi demo assets) shipped with the old site.
- * Real partner logos must be supplied by the client before launch.
- */
 const PARCEIROS = [
-  { src: "/home/parceiro-1.jpg", alt: "Logotipo de parceiro (placeholder)" },
-  { src: "/home/parceiro-2.jpg", alt: "Logotipo de parceiro (placeholder)" },
-  { src: "/home/parceiro-3.jpg", alt: "Logotipo de parceiro (placeholder)" },
-  { src: "/home/parceiro-4.jpg", alt: "Logotipo de parceiro (placeholder)" },
-  { src: "/home/parceiro-5.jpg", alt: "Logotipo de parceiro (placeholder)" },
-  { src: "/home/parceiro-6.jpg", alt: "Logotipo de parceiro (placeholder)" },
+  { src: "/home/parceiro-1.jpg", alt: "Logotipo de parceiro" },
+  { src: "/home/parceiro-2.jpg", alt: "Logotipo de parceiro" },
+  { src: "/home/parceiro-3.jpg", alt: "Logotipo de parceiro" },
+  { src: "/home/parceiro-4.jpg", alt: "Logotipo de parceiro" },
+  { src: "/home/parceiro-5.jpg", alt: "Logotipo de parceiro" },
+  { src: "/home/parceiro-6.jpg", alt: "Logotipo de parceiro" },
 ];
 
 const HOME_DESCRIPTION =
@@ -332,7 +289,6 @@ export const meta: Route.MetaFunction = () => [
   },
   { name: "description", content: HOME_DESCRIPTION },
   {
-    // Shorter than <title> so WhatsApp doesn't truncate the preview headline.
     property: "og:title",
     content: "FICAS — Compartilhando conhecimentos, transformando pessoas",
   },
@@ -346,9 +302,7 @@ export const meta: Route.MetaFunction = () => [
 export default function Home({ loaderData, actionData }: Route.ComponentProps) {
   const formValues = actionData?.values;
   const news = loaderData.posts;
-
-  // Settings come from the public shell loader; social values fall back to the
-  // canonical FICAS profiles when the admin leaves them blank.
+  const years = new Date().getFullYear() - 1997;
   const settings = usePublicLayoutData()?.settings ?? null;
   const social = resolveSocial(settings);
   const instagramUrl = social.instagram;
@@ -356,125 +310,232 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
   const mapsUrl = mapEmbedUrl();
 
   return (
-    <div className="flex flex-col gap-20 lg:gap-28">
-      {/* 1 — Hero carousel */}
-      <HeroCarousel slides={heroSlides} intervalMs={5000} />
+    <div className="flex flex-col gap-24 lg:gap-32">
+      <HeroCarousel slides={heroSlides} intervalMs={6000} />
 
-      {/* 2 — Quem somos */}
-      <section className="grid gap-12 lg:grid-cols-2 lg:items-center">
-        <div className="flex flex-col gap-5">
-          <h2 className="text-3xl font-black sm:text-4xl">Quem somos</h2>
-          <div className="flex flex-col gap-4 text-base leading-relaxed text-base-content/75">
-            {QUEM_SOMOS.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
+      {/* Quem somos — editorial, sem caixas */}
+      <section className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16">
+        <div className="flex flex-col gap-6">
+          <div className="flex items-center gap-3">
+            <span className="h-1 w-12 rounded-full bg-accent" aria-hidden="true" />
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
+              Desde 1997
+            </p>
+          </div>
+          <h2 className="max-w-2xl font-display text-3xl font-black leading-tight text-balance sm:text-4xl lg:text-5xl">
+            Compartilhamos conhecimentos e fortalecemos quem transforma
+            territórios.
+          </h2>
+          <div className="flex max-w-2xl flex-col gap-4 text-base leading-relaxed text-base-content/75 sm:text-lg">
+            {QUEM_SOMOS.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
           <Link
-            to="/historia"
-            className="link link-primary inline-flex w-fit items-center gap-1 font-semibold"
+            to="/sobre-o-ficas"
+            className="link link-primary inline-flex w-fit items-center gap-1 font-bold"
           >
-            Conheça a nossa história
+            Conheça o FICAS
             <ArrowUpRightIcon className="h-4 w-4" />
           </Link>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          {QUEM_SOMOS_PHOTOS.map((photo) => (
-            <figure key={photo.src} className={photo.className}>
-              <ImageWithFallback
-                src={photo.src}
-                alt={photo.alt}
-                className="h-full w-full object-cover"
-              />
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      {/* 3 — Três frentes */}
-      <section className="grid gap-6 md:grid-cols-3">
-        {FRENTES.map((frente) => {
-          const Icon = frente.icon;
-          return (
+          <figure className="col-span-2 overflow-hidden rounded-[1.5rem] bg-base-200">
+            <ImageWithFallback
+              src="/home/quem-somos-1.jpg"
+              alt="Equipe do FICAS reunida em um encontro de formação"
+              className="aspect-[16/9] w-full object-cover"
+            />
+          </figure>
+          <figure className="overflow-hidden rounded-[1.5rem] bg-base-200">
+            <ImageWithFallback
+              src="/home/quem-somos-2.jpg"
+              alt="Participantes de um programa do FICAS em atividade"
+              className="aspect-square w-full object-cover"
+            />
+          </figure>
+          <figure className="surface-mesh flex flex-col justify-between gap-4 rounded-[1.5rem] p-5">
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">
+              Nossa marca
+            </span>
+            <p className="font-display text-2xl font-black leading-tight text-base-content">
+              {years} anos de histórias, encontros e aprendizados.
+            </p>
             <Link
-              key={frente.key}
-              to={frente.href}
-              className={`card group relative overflow-hidden rounded-2xl shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-2xl ${frente.surface}`}
+              to="/trajetoria"
+              className="link link-primary inline-flex w-fit items-center gap-1 text-sm font-bold"
             >
-              <div className="card-body gap-4 p-7">
-                <span
-                  className={`flex h-12 w-12 items-center justify-center rounded-box ${frente.chip}`}
-                >
-                  <Icon className="h-6 w-6" />
-                </span>
-                <h3 className="font-display text-2xl font-black uppercase tracking-wide">
-                  {frente.label}
-                </h3>
-                <p className="text-sm leading-relaxed">{frente.description}</p>
-                <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-bold underline underline-offset-4">
-                  Saiba mais
-                  <ArrowUpRightIcon className="h-4 w-4" />
-                </span>
-              </div>
-              <span className="h-1.5 w-full bg-accent" aria-hidden="true" />
+              Ver trajetória
+              <ArrowUpRightIcon className="h-4 w-4" />
             </Link>
-          );
-        })}
-      </section>
-
-      {/* 4 — Resultados */}
-      <section className="surface-mesh rounded-3xl border border-base-300/70 px-6 py-14 sm:px-10">
-        <h2 className="text-center text-3xl font-black sm:text-4xl">
-          Resultados
-        </h2>
-        <ul className="mt-12 grid gap-10 sm:grid-cols-3">
-          {RESULTADOS.map((resultado) => (
-            <li
-              key={resultado.title}
-              className="flex flex-col items-center gap-4 text-center"
-            >
-              <span className="flex h-24 w-24 items-center justify-center rounded-full bg-base-100 shadow-sm">
-                <img
-                  src={resultado.icon}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  className="h-14 w-14 object-contain"
-                />
-              </span>
-              <p className="font-display text-2xl font-black text-base-content">
-                {resultado.title}
-              </p>
-              <p className="max-w-xs text-sm leading-relaxed text-base-content/70">
-                {resultado.description}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* 5 — Notícias */}
-      <section className="flex flex-col gap-8">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <h2 className="text-3xl font-black sm:text-4xl">Notícias</h2>
-          <p className="max-w-2xl text-base-content/75">
-            Acompanhe as publicações, projetos e ações mais recentes do FICAS.
-          </p>
+          </figure>
         </div>
-        {news.length > 0 ? (
-          <>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {news.map((post) => (
-                <PostCard key={post.id} post={post} />
-              ))}
-            </div>
-            <div className="flex justify-center">
-              <Link to="/noticias" className="btn btn-outline btn-sm">
-                Ver todas as notícias
+      </section>
+
+      {/* Como atuamos — lista editorial numerada */}
+      <section className="flex flex-col gap-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex max-w-2xl flex-col gap-3">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
+              Como atuamos
+            </p>
+            <h2 className="font-display text-3xl font-black leading-tight text-balance sm:text-4xl lg:text-5xl">
+              Uma atuação construída junto
+            </h2>
+          </div>
+          <Link to="/programas-e-projetos" className="btn btn-outline btn-sm">
+            Programas e projetos
+            <ArrowUpRightIcon className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid gap-x-14 md:grid-cols-2">
+          {FRENTES.map((frente, index) => {
+            const Icon = frente.icon;
+            return (
+              <Link
+                key={frente.key}
+                to={frente.href}
+                className="group flex gap-5 border-t border-base-300 py-7 first:border-t-0 md:[&:nth-child(2)]:border-t-0"
+              >
+                <div className="flex flex-col items-start gap-3">
+                  <span className="font-display text-sm font-black text-base-content/30">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span
+                    className={`flex h-10 w-10 items-center justify-center rounded-full text-white ${frente.accent}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <h3 className="font-display text-xl font-black leading-tight group-hover:text-primary sm:text-2xl">
+                    {frente.label}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-base-content/70">
+                    {frente.description}
+                  </p>
+                  <span className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-primary">
+                    Saiba mais
+                    <ArrowUpRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Resultados — faixa institucional */}
+      <section className="surface-ink relative overflow-hidden rounded-[2rem] px-6 py-14 text-primary-content sm:px-10 lg:px-14">
+        <span
+          aria-hidden="true"
+          className="pattern-spiral pointer-events-none absolute -right-10 -top-10 h-56 w-56 opacity-15"
+        />
+        <div className="relative grid gap-10 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:items-end">
+          <div className="flex flex-col gap-4">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent">
+              Resultados
+            </p>
+            <h2 className="font-display text-3xl font-black leading-tight text-balance sm:text-4xl">
+              Conhecimento que se transforma em ação.
+            </h2>
+            <p className="max-w-md text-sm leading-relaxed text-primary-content/75">
+              Números que representam uma trajetória construída com parceiros,
+              organizações e pessoas em diferentes territórios.
+            </p>
+          </div>
+          <dl className="grid gap-8 sm:grid-cols-3">
+            {RESULTADOS.map((resultado) => (
+              <div key={resultado.title} className="flex flex-col gap-2">
+                <dt className="font-display text-3xl font-black text-accent sm:text-4xl">
+                  {resultado.title}
+                </dt>
+                <dd className="text-sm leading-relaxed text-primary-content/80">
+                  {resultado.description}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* FICAS em Ação */}
+      <section className="flex flex-col gap-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex max-w-2xl flex-col gap-3">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
+              FICAS em Ação
+            </p>
+            <h2 className="font-display text-3xl font-black leading-tight text-balance sm:text-4xl lg:text-5xl">
+              Acompanhe nossos movimentos
+            </h2>
+          </div>
+          <Link to="/ficas-em-acao" className="btn btn-outline btn-sm">
+            Ver tudo
+            <ArrowUpRightIcon className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="grid gap-8 md:grid-cols-3">
+          {FICAS_EM_ACAO.map((card) => (
+            <article key={card.title} className="group flex flex-col gap-4">
+              <Link
+                to={card.href}
+                className="relative block overflow-hidden rounded-[1.5rem] bg-base-200"
+              >
+                <ImageWithFallback
+                  src={card.imageUrl}
+                  alt=""
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  fallback={null}
+                />
+              </Link>
+              <h3 className="font-display text-xl font-black leading-tight">
+                <Link to={card.href} className="hover:text-primary">
+                  {card.title}
+                </Link>
+              </h3>
+              <p className="text-sm leading-relaxed text-base-content/70">
+                {card.description}
+              </p>
+              <Link
+                to={card.href}
+                className="link link-primary inline-flex w-fit items-center gap-1 text-sm font-bold"
+              >
+                {card.cta}
                 <ArrowUpRightIcon className="h-4 w-4" />
               </Link>
-            </div>
-          </>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Notícias */}
+      <section className="flex flex-col gap-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex max-w-2xl flex-col gap-3">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
+              Notícias
+            </p>
+            <h2 className="font-display text-3xl font-black leading-tight text-balance sm:text-4xl lg:text-5xl">
+              O que acontece no FICAS
+            </h2>
+          </div>
+          <Link to="/noticias" className="btn btn-outline btn-sm">
+            Ver todas as notícias
+            <ArrowUpRightIcon className="h-4 w-4" />
+          </Link>
+        </div>
+
+        {news.length > 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {news.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+          </div>
         ) : (
           <EmptyState
             title="Nenhuma notícia publicada ainda"
@@ -483,26 +544,38 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
         )}
       </section>
 
-      {/* 6 — Parceiros */}
+      {/* Parceiros */}
       <section className="flex flex-col gap-8">
         <div className="flex flex-col items-center gap-3 text-center">
-          <h2 className="text-3xl font-black sm:text-4xl">Parceiros</h2>
-          <p className="max-w-2xl text-base-content/75">
-            Nossas ações acontecem com o apoio de parceiros investidores e
-            técnicos.
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
+            Parceiros
+          </p>
+          <h2 className="font-display text-3xl font-black leading-tight sm:text-4xl">
+            Nossas ações acontecem com apoio de parceiros
+          </h2>
+          <p className="max-w-2xl text-base-content/70">
+            Parceiros investidores e técnicos que tornam possível a realização
+            de programas, assessorias e ações gratuitas.
           </p>
         </div>
         <PartnerCarousel logos={PARCEIROS} />
       </section>
 
-      {/* 7 — Instagram */}
+      {/* Instagram */}
       <section className="flex flex-col gap-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-box bg-primary/10 text-primary">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
               <InstagramIcon className="h-6 w-6" />
             </span>
-            <h2 className="text-3xl font-black sm:text-4xl">Instagram</h2>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                Redes
+              </p>
+              <h2 className="font-display text-3xl font-black sm:text-4xl">
+                Instagram
+              </h2>
+            </div>
           </div>
           <a
             href={instagramUrl}
@@ -521,27 +594,34 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           allow="encrypted-media"
-          className="block h-[70vh] max-h-[760px] min-h-[420px] w-full rounded-box border border-base-300 bg-base-100"
+          className="block h-[70vh] max-h-[760px] min-h-[420px] w-full rounded-[1.5rem] border border-base-300 bg-base-100"
         />
       </section>
 
-      {/* 8 — Onde estamos */}
-      <section className="flex flex-col gap-8">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-box bg-secondary/10 text-secondary">
+      {/* Onde estamos */}
+      <section className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center">
+        <div className="flex flex-col gap-4">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary/10 text-secondary">
             <MapPinIcon className="h-6 w-6" />
           </span>
-          <h2 className="text-3xl font-black sm:text-4xl">Onde estamos</h2>
-          <p className="max-w-2xl text-base-content/75">
-            {CONTACT_ADDRESS.street} — {CONTACT_ADDRESS.district},{" "}
-            {CONTACT_ADDRESS.city}
-          </p>
+          <h2 className="font-display text-3xl font-black leading-tight sm:text-4xl">
+            Onde estamos
+          </h2>
+          <address className="flex flex-col gap-1 not-italic text-base leading-relaxed text-base-content/75">
+            <span>{CONTACT_ADDRESS.street}</span>
+            <span>{CONTACT_ADDRESS.district}</span>
+            <span>
+              {CONTACT_ADDRESS.city} — {CONTACT_ADDRESS.postalCode}
+            </span>
+          </address>
+          <Link to="/contato" className="link link-primary w-fit font-semibold">
+            Fale com o FICAS
+          </Link>
         </div>
-
-        <div className="overflow-hidden rounded-box border border-base-300 bg-base-200 shadow-sm">
+        <div className="overflow-hidden rounded-[1.5rem] border border-base-300 bg-base-200">
           <iframe
             src={mapsUrl}
-            title="Mapa — sede da FICAS em Vila Mariana, São Paulo"
+            title="Mapa — sede da FICAS em São Paulo"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             className="block h-[22rem] w-full sm:h-[26rem]"
@@ -549,27 +629,30 @@ export default function Home({ loaderData, actionData }: Route.ComponentProps) {
         </div>
       </section>
 
-      {/* 9 — Newsletter */}
+      {/* Newsletter + CTA */}
       <section
         id="newsletter"
-        className="surface-mesh grid gap-10 rounded-3xl border border-base-300/70 px-6 py-12 sm:px-10 lg:grid-cols-[1fr_1.05fr] lg:items-start lg:py-14"
+        className="surface-mesh grid gap-10 rounded-[2rem] px-6 py-12 sm:px-10 lg:grid-cols-[1fr_1.05fr] lg:items-start lg:py-14"
       >
         <div className="flex flex-col gap-5">
-          <h2 className="text-3xl font-black sm:text-4xl">
-            Receba nossos{" "}
-            <span className="text-secondary">informativos</span>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-secondary">
+            Informativos
+          </p>
+          <h2 className="font-display text-3xl font-black leading-tight text-balance sm:text-4xl">
+            Receba nossos informativos
           </h2>
           <p className="text-base-content/75">
-            Uma seleção de notícias e oportunidades diretamente na sua caixa
-            postal!
+            Uma seleção de notícias, histórias e oportunidades diretamente na
+            sua caixa postal.
           </p>
-          <p className="text-sm text-base-content/60">
-            Prefere falar diretamente com a equipe?{" "}
-            <Link to="/contato" className="link link-primary font-semibold">
-              Use o formulário de contato
+          <div className="mt-2 flex flex-wrap gap-3">
+            <Link to="/apoie" className="btn btn-primary">
+              Apoie o FICAS
             </Link>
-            .
-          </p>
+            <Link to="/contato" className="btn btn-ghost">
+              Falar com a equipe
+            </Link>
+          </div>
         </div>
 
         <Form

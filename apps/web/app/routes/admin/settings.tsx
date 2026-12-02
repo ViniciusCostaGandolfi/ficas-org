@@ -32,7 +32,9 @@ function buildSettings(
       instagram: getString(form, "socialInstagram"),
       facebook: getString(form, "socialFacebook"),
       youtube: getString(form, "socialYoutube"),
-      twitter: getString(form, "socialTwitter"),
+      // Twitter/X was removed from the public channels in the 2026 review.
+      // Keep the stored value so saving the form never destroys it.
+      twitter: current?.social.twitter ?? "",
       linkedin: getString(form, "socialLinkedin"),
     },
     contact: {
@@ -162,13 +164,6 @@ export default function Settings({ loaderData, actionData }: Route.ComponentProp
               name="socialYoutube"
               type="url"
               defaultValue={settings?.social.youtube ?? ""}
-            />
-            <FormField
-              label="Twitter/X"
-              name="socialTwitter"
-              type="url"
-              defaultValue={settings?.social.twitter ?? ""}
-              placeholder="https://twitter.com/…"
             />
             <FormField
               label="LinkedIn"

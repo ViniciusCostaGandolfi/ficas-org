@@ -82,7 +82,7 @@ export default function NewsList({ loaderData }: Route.ComponentProps) {
       </div>
 
       <PageHeader
-        eyebrow="Publicações"
+        eyebrow="Notícias"
         title="Notícias"
         lead="Acompanhe as publicações, projetos e ações da FICAS."
       />

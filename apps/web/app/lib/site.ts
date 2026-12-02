@@ -13,7 +13,8 @@ export const SOCIAL_FALLBACKS: SocialLinks = {
   instagram: "https://www.instagram.com/insta_ficas/",
   facebook: "https://www.facebook.com/ficas.sp",
   youtube: "",
-  twitter: "https://twitter.com/FICAS_SP",
+  // The 2026 review removed Twitter/X from the public channels.
+  twitter: "",
   linkedin: "https://br.linkedin.com/company/ficas",
 };
 
@@ -32,15 +33,14 @@ export function resolveSocial(settings: SiteSettingsDto | null): SocialLinks {
   };
 }
 
-/** Institutional address as printed in the old site footer. */
+/** Institutional address as registered for FICAS (CNPJ 01.748.523/0001-83). */
 export const CONTACT_ADDRESS = {
-  street: "Rua Dr. Lopes de Almeida, 180",
-  district: "Vila Mariana",
+  street: "Rua dos Jacintos, 449",
+  district: "Mirandópolis",
   city: "São Paulo (SP)",
-  postalCode: "CEP 04120-070,",
+  postalCode: "CEP 04049-050",
   /** Free-form query used by the homepage Google Maps embed. */
-  mapQuery:
-    "Rua Dr. Lopes de Almeida, 180, Vila Mariana, São Paulo - SP, 04120-070",
+  mapQuery: "Rua dos Jacintos, 449, Mirandópolis, São Paulo - SP, 04049-050",
   phone: "(11) 3045-4313",
   whatsapp: "(11) 95816-0335",
 } as const;

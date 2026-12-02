@@ -450,7 +450,7 @@ export function HeroCarousel({
             type="button"
             onClick={prev}
             aria-label="Slide anterior"
-            className="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-base-300 bg-base-100/80 text-base-content shadow-md backdrop-blur transition hover:bg-base-100 hover:text-primary sm:left-4"
+            className="absolute left-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-base-300 bg-base-100/80 text-base-content shadow-md backdrop-blur transition hover:bg-base-100 hover:text-primary sm:left-4 sm:flex"
           >
             <ChevronLeftIcon className="h-5 w-5" />
           </button>
@@ -458,7 +458,7 @@ export function HeroCarousel({
             type="button"
             onClick={next}
             aria-label="Próximo slide"
-            className="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-base-300 bg-base-100/80 text-base-content shadow-md backdrop-blur transition hover:bg-base-100 hover:text-primary sm:right-4"
+            className="absolute right-3 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-base-300 bg-base-100/80 text-base-content shadow-md backdrop-blur transition hover:bg-base-100 hover:text-primary sm:right-4 sm:flex"
           >
             <ChevronRightIcon className="h-5 w-5" />
           </button>

@@ -22,6 +22,12 @@ Objetivo: recriar o site ficas.org.br em **React + daisyUI** (front) e **Spring 
 5. **Integrações** — contato + SMTP, feed do Instagram, página Pix (CNPJ), menu/logo, SEO/sitemap,
    analytics.
 6. **Extras** — EN/ES, busca, newsletter.
+7. **Revisão 2026** — nova arquitetura de navegação e conteúdo (reunião de 19/11/2026): menu
+   Institucional / Atuação / FICAS em Ação / Biblioteca Magui Gioielli / Contato, páginas
+   institucionais renomeadas, programas e assessorias em cards/detalhes, hub FICAS em Ação,
+   Biblioteca, Apoie com Pix QR, endereço corrigido, remoção do Twitter/X, redirects 301 e home
+   editorial. Ver [`reuniao-2026-11-19.md`](reuniao-2026-11-19.md) e
+   [`site-2026-referencia.md`](site-2026-referencia.md).
 
 ## Modelo de domínio
 

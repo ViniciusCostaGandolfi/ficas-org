@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 
+import { FOOTER_COLUMNS, resolveSiteMenu } from "~/lib/navigation";
 import { CONTACT_ADDRESS, resolveSocial, telHref, whatsappHref } from "~/lib/site";
 import type { MenuItemDto, SiteSettingsDto, SocialLinks } from "~/lib/types";
 
@@ -13,7 +14,7 @@ import {
   LinkedinIcon,
   LoginIcon,
   MenuIcon,
-  TwitterIcon,
+  SearchIcon,
   YoutubeIcon,
 } from "./Icons";
 import { ShareSidebar } from "./ShareSidebar";
@@ -25,6 +26,7 @@ export interface PublicLayoutProps {
 }
 
 const DRAWER_ID = "public-drawer";
+const CONTENT_MAX_WIDTH = "max-w-7xl";
 
 function isExternal(url: string): boolean {
   return /^https?:\/\//i.test(url);
@@ -43,7 +45,7 @@ function externalProps(item: MenuItemDto) {
 /* ------------------------------------------------------------------ */
 
 const linkBase =
-  "relative flex items-center gap-1 whitespace-nowrap rounded-field px-2.5 py-2 text-sm font-medium transition-colors";
+  "relative flex items-center gap-1 whitespace-nowrap rounded-field px-3 py-2 text-[0.92rem] font-semibold transition-colors";
 
 function navLinkClass(isActive: boolean): string {
   return `${linkBase} ${
@@ -73,13 +75,12 @@ function DesktopNav({ items }: { items: MenuItemDto[] }) {
       {items.map((item, position) => {
         const key = item.id ?? `${item.label}-${item.url}`;
         const hasChildren = item.children && item.children.length > 0;
-        // Keep the right-most dropdowns anchored so they never spill off-screen.
         const alignEnd = position >= items.length - 2;
 
         if (hasChildren) {
-          const active = item.children.some((child) =>
-            isChildActive(pathname, child.url),
-          );
+          const active =
+            isChildActive(pathname, item.url) ||
+            item.children.some((child) => isChildActive(pathname, child.url));
 
           return (
             <div
@@ -101,22 +102,24 @@ function DesktopNav({ items }: { items: MenuItemDto[] }) {
                 {item.label}
                 <ChevronDownIcon className="h-4 w-4 transition-transform duration-200 group-hover/dropdown:rotate-180 group-focus-within/dropdown:rotate-180" />
               </button>
-              {/* The panel starts right below the trigger thanks to padding
-                  (`pt-1`) instead of a top margin: the transparent frame is
-                  part of the hover area, so the menu stays open while the
-                  pointer travels from the trigger to an item and the link
-                  remains clickable. */}
-              <div className="dropdown-content z-50 w-56 pt-1">
+              <div className="dropdown-content z-50 w-64 pt-1">
                 <ul
                   tabIndex={0}
-                  className="menu w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-lg"
+                  className="menu w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
                 >
                   {item.children.map((child) => (
                     <li key={child.id ?? child.url}>
                       {isExternal(child.url) ? (
                         <a {...externalProps(child)}>{child.label}</a>
                       ) : (
-                        <NavLink to={child.url || "/"}>{child.label}</NavLink>
+                        <NavLink
+                          to={child.url || "/"}
+                          className={({ isActive }) =>
+                            isActive ? "menu-active font-semibold" : ""
+                          }
+                        >
+                          {child.label}
+                        </NavLink>
                       )}
                     </li>
                   ))}
@@ -139,7 +142,11 @@ function DesktopNav({ items }: { items: MenuItemDto[] }) {
         }
 
         return (
-          <NavLink key={key} to={item.url || "/"} className={({ isActive }) => navLinkClass(isActive)}>
+          <NavLink
+            key={key}
+            to={item.url || "/"}
+            className={({ isActive }) => navLinkClass(isActive)}
+          >
             {({ isActive }) => (
               <>
                 {item.label}
@@ -157,7 +164,13 @@ function DesktopNav({ items }: { items: MenuItemDto[] }) {
 /* Mobile (drawer) navigation                                          */
 /* ------------------------------------------------------------------ */
 
-function MobileNav({ items, onNavigate }: { items: MenuItemDto[]; onNavigate: () => void }) {
+function MobileNav({
+  items,
+  onNavigate,
+}: {
+  items: MenuItemDto[];
+  onNavigate: () => void;
+}) {
   return (
     <>
       {items.map((item) => {
@@ -168,7 +181,7 @@ function MobileNav({ items, onNavigate }: { items: MenuItemDto[]; onNavigate: ()
           return (
             <li key={key}>
               <details>
-                <summary>{item.label}</summary>
+                <summary className="text-base font-semibold">{item.label}</summary>
                 <ul>
                   <MobileNav items={item.children} onNavigate={onNavigate} />
                 </ul>
@@ -191,7 +204,9 @@ function MobileNav({ items, onNavigate }: { items: MenuItemDto[]; onNavigate: ()
               to={item.url || "/"}
               end={item.url === "/"}
               onClick={onNavigate}
-              className={({ isActive }) => (isActive ? "menu-active" : "")}
+              className={({ isActive }) =>
+                isActive ? "menu-active font-semibold" : ""
+              }
             >
               {item.label}
             </NavLink>
@@ -209,23 +224,26 @@ function MobileNav({ items, onNavigate }: { items: MenuItemDto[]; onNavigate: ()
 function SocialLinks({
   links,
   className = "",
+  size = "sm",
+  tone = "default",
 }: {
   links: SocialLinks;
   className?: string;
+  size?: "sm" | "md";
+  tone?: "default" | "inverse";
 }) {
   const entries: Array<[keyof SocialLinks, ReactNode, string]> = [
-    ["instagram", <InstagramIcon className="h-5 w-5" />, "Instagram"],
-    ["facebook", <FacebookIcon className="h-5 w-5" />, "Facebook"],
-    ["twitter", <TwitterIcon className="h-5 w-5" />, "Twitter/X"],
-    ["linkedin", <LinkedinIcon className="h-5 w-5" />, "LinkedIn"],
-    ["youtube", <YoutubeIcon className="h-5 w-5" />, "YouTube"],
+    ["instagram", <InstagramIcon className="h-4 w-4" />, "Instagram"],
+    ["facebook", <FacebookIcon className="h-4 w-4" />, "Facebook"],
+    ["linkedin", <LinkedinIcon className="h-4 w-4" />, "LinkedIn"],
+    ["youtube", <YoutubeIcon className="h-4 w-4" />, "YouTube"],
   ];
   const available = entries.filter(([key]) => links[key]);
 
   if (available.length === 0) return null;
 
   return (
-    <div className={`flex gap-1 ${className}`}>
+    <div className={`flex items-center gap-1 ${className}`}>
       {available.map(([key, icon, label]) => (
         <a
           key={key}
@@ -233,7 +251,14 @@ function SocialLinks({
           target="_blank"
           rel="noreferrer"
           aria-label={label}
-          className="btn btn-ghost btn-square btn-sm text-base-content/70 hover:text-primary"
+          title={label}
+          className={`btn btn-ghost btn-square ${
+            size === "sm" ? "btn-sm" : ""
+          } ${
+            tone === "inverse"
+              ? "text-neutral-content/70 hover:text-accent"
+              : "text-base-content/65 hover:text-primary"
+          }`}
         >
           {icon}
         </a>
@@ -242,192 +267,88 @@ function SocialLinks({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Footer columns                                                      */
-/* ------------------------------------------------------------------ */
-
-interface FooterLink {
-  label: string;
-  url: string;
-}
-
-interface FooterColumn {
-  title: string;
-  links: FooterLink[];
-}
-
-/** Accent/case-insensitive comparison for menu group labels. */
-function normalizeLabel(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
-
-/**
- * Footer groups mirror the old ficas.org.br structure (FICAS / ATUAÇÃO /
- * NOTÍCIAS / Endereço). Links are still driven by the API menu tree, so editing
- * the menu keeps the footer in sync; the fallbacks keep other pages working
- * when the API is unreachable.
- */
-const FOOTER_GROUPS: Array<{
-  title: string;
-  aliases: string[];
-  fallback: FooterLink[];
-}> = [
-  {
-    title: "FICAS",
-    aliases: ["institucional", "ficas"],
-    fallback: [
-      { label: "História", url: "/historia" },
-      { label: "Filosofia", url: "/filosofia" },
-      { label: "Metodologia", url: "/metodologia" },
-      { label: "Conselhos", url: "/conselhos" },
-      { label: "Equipe", url: "/equipe" },
-      { label: "Balanço", url: "/balanco" },
-    ],
-  },
-  {
-    title: "Atuação",
-    aliases: ["atuacao"],
-    fallback: [
-      { label: "Programas", url: "/programas" },
-      { label: "Assessorias", url: "/assessorias" },
-      { label: "Ações", url: "/acoes" },
-      { label: "Parceiros", url: "/parceiros" },
-    ],
-  },
-  {
-    title: "Notícias",
-    aliases: ["noticias"],
-    fallback: [
-      { label: "FICAS em Ação", url: "/categoria/ficas-em-acao" },
-      { label: "Dicas FICAS", url: "/categoria/dicas-ficas" },
-      { label: "Últimas notícias", url: "/noticias" },
-    ],
-  },
-];
-
-function buildFooterColumns(menu: MenuItemDto[]): FooterColumn[] {
-  const byLabel = new Map<string, MenuItemDto>();
-  for (const item of menu) {
-    byLabel.set(normalizeLabel(item.label), item);
-  }
-
-  return FOOTER_GROUPS.map((group) => {
-    const match = group.aliases
-      .map((alias) => byLabel.get(alias))
-      .find((item): item is MenuItemDto => Boolean(item));
-
-    const children = match?.children ?? [];
-    // Skip a child that just repeats the column heading (e.g. "Atuação" under
-    // the "ATUAÇÃO" column) before falling back to the curated defaults.
-    const selfLabels = new Set(
-      [group.title, ...group.aliases].map(normalizeLabel),
-    );
-    const childLinks = children
-      .filter((child) => !selfLabels.has(normalizeLabel(child.label)))
-      .map((child) => ({ label: child.label, url: child.url || "#" }));
-
-    return { title: group.title, links: childLinks.length > 0 ? childLinks : group.fallback };
-  });
-}
-
-function SiteFooter({
-  settings,
-  menu,
-}: {
-  settings: SiteSettingsDto | null;
-  menu: MenuItemDto[];
-}) {
+function SiteFooter({ settings }: { settings: SiteSettingsDto | null }) {
   const siteName = settings?.siteName || "FICAS";
   const year = new Date().getFullYear();
-  const columns = buildFooterColumns(menu);
   const social = resolveSocial(settings);
 
   return (
     <footer className="mt-auto border-t border-base-300 bg-base-200">
       <div className="brand-rule" />
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 lg:grid-cols-[1.2fr_2.8fr]">
+      <div
+        className={`mx-auto grid w-full ${CONTENT_MAX_WIDTH} gap-10 px-4 py-14 lg:grid-cols-[1.1fr_repeat(5,minmax(0,1fr))]`}
+      >
         <aside className="max-w-xs">
-          <BrandMark
-            logoUrl={settings?.logoUrl}
-            siteName={siteName}
-          />
+          <BrandMark logoUrl={settings?.logoUrl} siteName={siteName} />
           <p className="mt-4 text-sm leading-relaxed text-base-content/70">
             {settings?.siteDescription ||
               "Compartilhando conhecimentos, transformando pessoas e organizações."}
           </p>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-base-content/45">
+            Desde 1997
+          </p>
         </aside>
 
-        <nav
-          aria-label="Links do rodapé"
-          className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4"
-        >
-          {columns.map((column) => (
-            <div key={column.title} className="flex flex-col gap-3">
-              <h2 className="font-display text-sm font-semibold uppercase tracking-[0.12em] text-base-content/50">
-                {column.title}
-              </h2>
-              {column.links.map((link) =>
-                isExternal(link.url) ? (
-                  <a
-                    key={link.label}
-                    href={link.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="link link-hover w-fit text-xs font-medium uppercase tracking-wide text-base-content/75 hover:text-primary"
-                  >
-                    {link.label}
-                  </a>
-                ) : (
-                  <Link
-                    key={link.label}
-                    to={link.url}
-                    className="link link-hover w-fit text-xs font-medium uppercase tracking-wide text-base-content/75 hover:text-primary"
-                  >
-                    {link.label}
-                  </Link>
-                ),
-              )}
-            </div>
-          ))}
-
-          <div className="flex flex-col gap-3">
-            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.12em] text-base-content/50">
-              Endereço
+        {FOOTER_COLUMNS.map((column) => (
+          <nav key={column.title} aria-label={column.title} className="flex flex-col gap-3">
+            <h2 className="font-display text-xs font-bold uppercase tracking-[0.16em] text-base-content/45">
+              {column.title}
             </h2>
-            <address className="flex flex-col gap-1 text-xs not-italic leading-relaxed text-base-content/75">
-              <span>{CONTACT_ADDRESS.street}</span>
-              <span>{CONTACT_ADDRESS.district}</span>
-              <span>{CONTACT_ADDRESS.city}</span>
-              <span>{CONTACT_ADDRESS.postalCode}</span>
-              <a
-                href={telHref(CONTACT_ADDRESS.phone)}
-                className="link link-hover w-fit hover:text-primary"
-              >
-                Tel: {CONTACT_ADDRESS.phone}
-              </a>
-              <a
-                href={whatsappHref(CONTACT_ADDRESS.whatsapp)}
-                target="_blank"
-                rel="noreferrer"
-                className="link link-hover w-fit hover:text-primary"
-              >
-                WhatsApp: {CONTACT_ADDRESS.whatsapp}
-              </a>
-            </address>
-          </div>
-        </nav>
+            {column.links.map((link) =>
+              isExternal(link.url) ? (
+                <a
+                  key={link.label}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="link link-hover w-fit text-sm text-base-content/75 hover:text-primary"
+                >
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  key={link.label}
+                  to={link.url}
+                  className="link link-hover w-fit text-sm text-base-content/75 hover:text-primary"
+                >
+                  {link.label}
+                </Link>
+              ),
+            )}
+          </nav>
+        ))}
       </div>
 
       <div className="border-t border-base-300/80">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 pb-16 pt-5 text-xs text-base-content/60 sm:flex-row md:pb-5">
-          <p>
-            © {year} {siteName}. Todos os direitos reservados.
-          </p>
-          <SocialLinks links={social} />
+        <div
+          className={`mx-auto flex w-full ${CONTENT_MAX_WIDTH} flex-col justify-between gap-4 px-4 pb-20 pt-5 text-xs leading-relaxed text-base-content/60 md:pb-5 lg:flex-row lg:items-center`}
+        >
+          <div className="flex flex-col gap-1">
+            <p>
+              © {year} {siteName}. Todos os direitos reservados.
+            </p>
+            <address className="not-italic">
+              {CONTACT_ADDRESS.street} — {CONTACT_ADDRESS.district},{" "}
+              {CONTACT_ADDRESS.city} — {CONTACT_ADDRESS.postalCode}
+            </address>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a
+              href={telHref(CONTACT_ADDRESS.phone)}
+              className="link link-hover hover:text-primary"
+            >
+              {CONTACT_ADDRESS.phone}
+            </a>
+            <a
+              href={whatsappHref(CONTACT_ADDRESS.whatsapp)}
+              target="_blank"
+              rel="noreferrer"
+              className="link link-hover hover:text-primary"
+            >
+              WhatsApp
+            </a>
+            <SocialLinks links={social} />
+          </div>
         </div>
       </div>
     </footer>
@@ -438,11 +359,12 @@ function SiteFooter({
 /* Layout shell                                                        */
 /* ------------------------------------------------------------------ */
 
-export function PublicLayout({ settings, menu, children }: PublicLayoutProps) {
+export function PublicLayout({ settings, menu: apiMenu, children }: PublicLayoutProps) {
   const location = useLocation();
   const siteName = settings?.siteName || "FICAS";
+  const menu = resolveSiteMenu(apiMenu);
+  const social = resolveSocial(settings);
 
-  // Keep the mobile drawer in sync with navigation.
   useEffect(() => {
     const toggle = document.getElementById(DRAWER_ID) as HTMLInputElement | null;
     if (toggle) toggle.checked = false;
@@ -458,25 +380,49 @@ export function PublicLayout({ settings, menu, children }: PublicLayoutProps) {
       <input id={DRAWER_ID} type="checkbox" className="drawer-toggle" />
 
       <div className="drawer-content flex min-h-screen flex-col">
-        <header className="sticky top-0 z-40 bg-base-100/90 backdrop-blur supports-[backdrop-filter]:bg-base-100/75">
+        <header className="sticky top-0 z-40 bg-base-100/92 backdrop-blur supports-[backdrop-filter]:bg-base-100/78">
+          {/* Institutional micro-bar: channels at the top, as requested in the
+              review, with the social set reduced to Facebook, Instagram and
+              LinkedIn. */}
+          <div className="hidden border-b border-base-300/70 bg-neutral text-neutral-content lg:block">
+            <div
+              className={`mx-auto flex w-full ${CONTENT_MAX_WIDTH} items-center justify-between px-4 py-1.5`}
+            >
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-neutral-content/70">
+                Compartilhando conhecimentos desde 1997
+              </p>
+              <div className="flex items-center gap-2">
+                <SocialLinks links={social} tone="inverse" />
+                <span className="h-4 w-px bg-neutral-content/20" aria-hidden="true" />
+                <Link
+                  to="/admin/login"
+                  aria-label="Painel administrativo"
+                  title="Painel administrativo"
+                  className="btn btn-ghost btn-square btn-xs text-neutral-content/60 hover:text-accent"
+                >
+                  <LoginIcon className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+
           <div className="brand-rule" />
-          <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-3">
+          <div
+            className={`mx-auto flex w-full ${CONTENT_MAX_WIDTH} items-center gap-2 px-4 py-3`}
+          >
             <label
               htmlFor={DRAWER_ID}
-              className="btn btn-ghost btn-square lg:hidden"
+              className="btn btn-ghost btn-square xl:hidden"
               aria-label="Abrir menu"
             >
               <MenuIcon />
             </label>
 
-            <BrandMark
-              logoUrl={settings?.logoUrl}
-              siteName={siteName}
-            />
+            <BrandMark logoUrl={settings?.logoUrl} siteName={siteName} />
 
             <nav
               aria-label="Navegação principal"
-              className="ml-auto hidden items-center gap-0.5 lg:flex"
+              className="ml-auto hidden items-center gap-0.5 xl:flex"
             >
               <NavLink
                 to="/"
@@ -493,15 +439,20 @@ export function PublicLayout({ settings, menu, children }: PublicLayoutProps) {
               <DesktopNav items={menu} />
             </nav>
 
-            <div className="ml-auto flex items-center gap-2 lg:ml-3">
-              <Link to="/colabore" className="btn btn-accent btn-sm">
-                Colabore
+            <div className="ml-auto flex items-center gap-1 xl:ml-4">
+              <Link
+                to="/busca"
+                aria-label="Buscar no site"
+                title="Buscar"
+                className="btn btn-ghost btn-square btn-sm text-base-content/65 hover:text-primary"
+              >
+                <SearchIcon className="h-5 w-5" />
               </Link>
               <Link
                 to="/admin/login"
                 aria-label="Painel administrativo"
                 title="Painel administrativo"
-                className="btn btn-ghost btn-square btn-sm text-base-content/50 hover:text-primary"
+                className="btn btn-ghost btn-square btn-sm text-base-content/50 hover:text-primary lg:hidden"
               >
                 <LoginIcon className="h-5 w-5" />
               </Link>
@@ -512,12 +463,12 @@ export function PublicLayout({ settings, menu, children }: PublicLayoutProps) {
 
         <main
           id="main-content"
-          className="mx-auto w-full max-w-6xl grow px-4 py-10 lg:py-16"
+          className={`mx-auto w-full ${CONTENT_MAX_WIDTH} grow px-4 py-10 lg:py-16`}
         >
           {children}
         </main>
 
-        <SiteFooter settings={settings} menu={menu} />
+        <SiteFooter settings={settings} />
       </div>
 
       <div className="drawer-side z-50">
@@ -526,7 +477,8 @@ export function PublicLayout({ settings, menu, children }: PublicLayoutProps) {
           className="drawer-overlay"
           aria-label="Fechar menu"
         />
-        <div className="flex min-h-full w-80 flex-col bg-base-100">
+        <div className="flex min-h-full w-full flex-col bg-base-100 sm:w-[24rem]">
+          <div className="brand-rule" />
           <div className="flex items-center justify-between border-b border-base-300 p-4">
             <BrandMark
               logoUrl={settings?.logoUrl}
@@ -543,7 +495,17 @@ export function PublicLayout({ settings, menu, children }: PublicLayoutProps) {
             </button>
           </div>
 
-          <ul className="menu w-full flex-1 gap-1 p-4 text-base-content">
+          <ul className="menu w-full flex-1 gap-1 overflow-y-auto p-4 text-base text-base-content">
+            <li>
+              <NavLink
+                to="/busca"
+                onClick={closeDrawer}
+                className={({ isActive }) => (isActive ? "menu-active" : "")}
+              >
+                <SearchIcon className="h-4 w-4" />
+                Buscar
+              </NavLink>
+            </li>
             <li>
               <NavLink
                 to="/"
@@ -555,37 +517,39 @@ export function PublicLayout({ settings, menu, children }: PublicLayoutProps) {
               </NavLink>
             </li>
             <MobileNav items={menu} onNavigate={closeDrawer} />
-            <li>
-              <Link
-                to="/admin/login"
-                onClick={closeDrawer}
-                className="text-base-content/60"
-              >
-                <LoginIcon className="h-4 w-4" />
-                Painel
-              </Link>
-            </li>
           </ul>
 
           <div className="border-t border-base-300 p-4">
             <div className="flex flex-col gap-2">
               <Link
-                to="/colabore"
-                className="btn btn-accent w-full"
+                to="/contato"
+                className="btn btn-primary w-full"
                 onClick={closeDrawer}
               >
-                Colabore
+                Fale com o FICAS
+              </Link>
+              <Link
+                to="/apoie"
+                className="btn btn-outline w-full"
+                onClick={closeDrawer}
+              >
+                Apoie
               </Link>
             </div>
-            <div className="mt-4">
-              <SocialLinks links={resolveSocial(settings)} />
+            <div className="mt-4 flex items-center justify-between">
+              <SocialLinks links={social} />
+              <Link
+                to="/admin/login"
+                onClick={closeDrawer}
+                className="link link-hover text-xs text-base-content/55"
+              >
+                Painel
+              </Link>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Public-only share bar (right on desktop, bottom on mobile). The admin
-          uses `AdminLayout`, so it is excluded automatically. */}
       <ShareSidebar settings={settings} />
     </div>
   );

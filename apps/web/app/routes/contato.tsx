@@ -9,7 +9,6 @@ import {
   MailIcon,
   MapPinIcon,
   PhoneIcon,
-  TwitterIcon,
   WhatsAppIcon,
   YoutubeIcon,
 } from "~/components/Icons";
@@ -51,7 +50,7 @@ function socialHandle(url: string): string {
 function socialLabel(key: string, url: string): string {
   const handle = socialHandle(url);
   if (handle.startsWith("@")) return handle;
-  return key === "instagram" || key === "twitter" ? `@${handle}` : handle;
+  return key === "instagram" ? `@${handle}` : handle;
 }
 
 /** Shared contact-detail card. */
@@ -103,12 +102,6 @@ export default function Contato() {
         Icon: FacebookIcon,
       },
       {
-        key: "twitter",
-        label: "Twitter/X",
-        href: social.twitter,
-        Icon: TwitterIcon,
-      },
-      {
         key: "linkedin",
         label: "LinkedIn",
         href: social.linkedin,
@@ -137,8 +130,8 @@ export default function Contato() {
       </div>
 
       <PageHeader
-        eyebrow="Fale com a gente"
-        title="Contato"
+        eyebrow="Contato"
+        title="Fale com o FICAS"
         lead="Dúvidas, sugestões ou vontade de colaborar? Use um dos canais abaixo para falar diretamente com a equipe do FICAS."
       />
 
@@ -246,7 +239,7 @@ export default function Contato() {
         </h2>
         <iframe
           src={mapEmbedUrl()}
-          title="Mapa — sede da FICAS em Vila Mariana, São Paulo"
+          title="Mapa — sede da FICAS em Mirandópolis, São Paulo"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           className="block h-[22rem] min-h-[360px] w-full rounded-box border border-base-300 bg-base-200 sm:h-[26rem]"
